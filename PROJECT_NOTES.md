@@ -5,8 +5,8 @@ A bi-directional FOB cost calculator that converts between NZD and Japanese Yen.
 
 Built for Megan starting 2026-02-15. Renamed to "Jason's Calculator" on 2026-02-22.
 
-## Current State: Phase 6 - Reworked Yen→NZD flow, Japan costs, UI improvements (Complete)
-- Single HTML file: `CurrencyConverter.html`
+## Current State: Phase 7 - Cloudflare hosting, Access gate, rate fixes, QR button (Complete)
+- Single HTML file: `public/CurrencyConverter.html`
 - Desktop copy: `D:/Users/Megan/OneDrive/Desktop/CurrencyConverter.html`
 - Project folder: `C:/ClaudeProjects/Currency Converter/`
 - Spreadsheet reference: `Currency Converter.xlsx` (original spec, includes Agent Fees table and Input Table)
@@ -69,7 +69,7 @@ Charge to customer minus actual cost for each applicable variable:
 | Freight (Nichibo) | $2,072 | $1,570 | $502 |
 | Freight (others) | $2,262 | $1,850 | $412 |
 | FAF | $1 | $1 | $0 |
-| BAF | $1 | $1 | $0 |
+| BAF | $250 | $250 | $0 |
 | Marine Insurance | $110 | $110 | $0 |
 | Statement of Compliance | $440 | $390 | $50 |
 | Compliance (European) | $1,900 | $1,900 | $0 |
@@ -97,10 +97,10 @@ All costs are GST-exempt and configurable via the Variables panel.
 
 | Item | Default |
 |---|---|
-| Spot Buy Rate Adjustment | -0.80 |
+| Spot Buy Rate Adjustment | -1.80 |
 | Brokerage | $575 |
 | FAF | $1 |
-| BAF | $1 |
+| BAF | $250 |
 | Marine Insurance GST | $110 |
 | Statement of Compliance | $440 |
 | Compliance (European) | $1,900 |
@@ -119,6 +119,7 @@ Note: Freight is not in the Variables panel — it's driven by the selected agen
 - **EV Loading?**: If Yes → $575
 
 ## Variables Panel Features
+- **"📷 QR" button** in top-right header shows a QR code to open the app on mobile
 - **"Variables" button** in top-right header opens/closes the panel
 - Clean table layout showing Spot Buy Rate Adjustment + all 9 cost values (Brokerage, FAF, BAF, Marine Ins GST, SoC, Compliance Euro, Compliance Other, Heat Treatment, EV Loading)
 - **Auto-saves** to browser localStorage on every edit (persists across sessions)
@@ -151,7 +152,7 @@ Note: Freight is not in the Variables panel — it's driven by the selected agen
 - Rate refreshes every 30 minutes, fallback to 90.0 if offline
 - localStorage for persisting variable costs and custom defaults
 - All NZD figures rounded to whole numbers (zero decimal places)
-- Hosted on GitHub Pages for access from any device
+- Hosted on Cloudflare Workers with Access gate (restricted)
 
 ## Design
 - Dark theme: navy gradient background (#1a1a2e → #0f3460)
@@ -162,7 +163,7 @@ Note: Freight is not in the Variables panel — it's driven by the selected agen
 
 ## Yen Rate
 - Mid rate fetched live from `open.er-api.com`
-- **Estimated Spot Buy rate** = API mid rate + Spot Buy Rate Adjustment (default -0.80, configurable in Variables)
+- **Estimated Spot Buy rate** = API mid rate + Spot Buy Rate Adjustment (default -1.80, configurable in Variables)
 - **Customer rate** = Estimated Spot Buy rate - 0.70 (margin hardcoded as YEN_MARGIN)
 - Both rates displayed at top of app
 
@@ -211,6 +212,8 @@ Note: Freight is not in the Variables panel — it's driven by the selected agen
 - Gate: Cloudflare Access — visitors must enter their email and a one-time code
 - Auth method: Email OTP (no password/account needed)
 - To add/remove users: Cloudflare dashboard → Zero Trust → Access controls → Applications → jasons-calculator.meganwood321.workers.dev → Allow approved users policy → edit Emails list
+- **sbltd.co.nz** email domain is allowed (all @sbltd.co.nz addresses can log in automatically)
+- Session duration: 1 month
 - Production URL: Restricted ✓
 - Preview URL: Restricted ✓
 
